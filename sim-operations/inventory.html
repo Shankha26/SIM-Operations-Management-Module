@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDesk Operations - SIM Inventory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#030712',
+              900: '#0f172a',
+              850: '#1e293b',
+              800: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans opacity-0 transition-opacity duration-300">
+
+  <div id="page-content">
+    
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 border-b border-slate-900 pb-5">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-white">SIM Inventory Management</h2>
+        <p class="text-xs text-slate-400 mt-1">Review active, inactive, and offline physical cards, configure batch schemas, and edit profile credentials.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-2 transition-all">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Register SIMs
+        </button>
+        <button class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 text-xs font-semibold text-slate-200 flex items-center gap-2 transition-all">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Stats Cards Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-600/10 flex items-center justify-center text-indigo-400 border border-indigo-500/15">
+          <i data-lucide="database" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wide">Total Cards</span>
+          <span class="text-base font-extrabold text-white">418 SIMs</span>
+        </div>
+      </div>
+      <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-600/10 flex items-center justify-center text-emerald-400 border border-emerald-500/15">
+          <i data-lucide="power" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wide">Active Channels</span>
+          <span class="text-base font-extrabold text-white">356 Online</span>
+        </div>
+      </div>
+      <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-600/10 flex items-center justify-center text-amber-400 border border-amber-500/15">
+          <i data-lucide="pause" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wide">Pending/Reserve</span>
+          <span class="text-base font-extrabold text-white">42 Inactive</span>
+        </div>
+      </div>
+      <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-rose-600/10 flex items-center justify-center text-rose-400 border border-rose-500/15">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-wide">Blocked/Flagged</span>
+          <span class="text-base font-extrabold text-white">20 Suspended</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Filter Controls & Search Panel -->
+    <div class="glass-panel rounded-2xl p-5 shadow-lg mb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div class="flex-grow max-w-lg relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" placeholder="Filter by ICCID, IMSI, Client, MSISDN, Operator..." class="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-400 focus:outline-none">
+            <option>All Operators</option>
+            <option>T-Mobile</option>
+            <option>Verizon</option>
+            <option>AT&T</option>
+            <option>Vodafone</option>
+          </select>
+          <select class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-400 focus:outline-none">
+            <option>All Statuses</option>
+            <option>Online</option>
+            <option>Offline</option>
+            <option>Suspended</option>
+          </select>
+          <button class="px-3 py-2 bg-slate-950 border border-slate-800 hover:bg-slate-850 rounded-lg text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Placeholder Inventory Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="text-slate-500 border-b border-slate-850">
+              <th class="py-3 font-bold">ICCID (SIM Serial)</th>
+              <th class="py-3 font-bold">MSISDN</th>
+              <th class="py-3 font-bold">Operator</th>
+              <th class="py-3 font-bold">Registered Date</th>
+              <th class="py-3 font-bold">Subscribed Client</th>
+              <th class="py-3 font-bold">Status</th>
+              <th class="py-3 font-bold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-900/50 font-medium">
+            <tr class="hover:bg-slate-900/20">
+              <td class="py-3 font-mono text-slate-300">8901410321112009384</td>
+              <td class="py-3 text-slate-400">+1 (555) 018-8742</td>
+              <td class="py-3 text-indigo-400">T-Mobile</td>
+              <td class="py-3 text-slate-500">2026-06-18</td>
+              <td class="py-3 text-slate-300">ApexRetail LLC</td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-pill-green">Online</span></td>
+              <td class="py-3 text-right">
+                <button class="px-2.5 py-1 rounded bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-400 hover:text-slate-200">Details</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-900/20">
+              <td class="py-3 font-mono text-slate-300">8901410321112005439</td>
+              <td class="py-3 text-slate-400">+1 (555) 014-9844</td>
+              <td class="py-3 text-indigo-400">Verizon</td>
+              <td class="py-3 text-slate-500">2026-06-25</td>
+              <td class="py-3 text-slate-300">Vortex IoT Corp</td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-pill-red">Suspended</span></td>
+              <td class="py-3 text-right">
+                <button class="px-2.5 py-1 rounded bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-400 hover:text-slate-200">Details</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-900/20">
+              <td class="py-3 font-mono text-slate-300">8901410321112002341</td>
+              <td class="py-3 text-slate-400">+1 (555) 018-4390</td>
+              <td class="py-3 text-indigo-400">AT&T</td>
+              <td class="py-3 text-slate-500">2026-07-11</td>
+              <td class="py-3 text-slate-300">Global Logistics</td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-pill-green">Online</span></td>
+              <td class="py-3 text-right">
+                <button class="px-2.5 py-1 rounded bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-400 hover:text-slate-200">Details</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-900/20">
+              <td class="py-3 font-mono text-slate-300">8901410321112004212</td>
+              <td class="py-3 text-slate-400">+1 (555) 012-7384</td>
+              <td class="py-3 text-indigo-400">AT&T</td>
+              <td class="py-3 text-slate-500">2026-07-08</td>
+              <td class="py-3 text-slate-300">AeroFleet Solutions</td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-pill-orange">Warning</span></td>
+              <td class="py-3 text-right">
+                <button class="px-2.5 py-1 rounded bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-400 hover:text-slate-200">Details</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-900/20">
+              <td class="py-3 font-mono text-slate-300">8901410321112009210</td>
+              <td class="py-3 text-slate-400">+1 (555) 015-8291</td>
+              <td class="py-3 text-indigo-400">Vodafone</td>
+              <td class="py-3 text-slate-500">2026-05-14</td>
+              <td class="py-3 text-slate-300">MedHealth Link</td>
+              <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-pill-gray">Inactive</span></td>
+              <td class="py-3 text-right">
+                <button class="px-2.5 py-1 rounded bg-slate-950 border border-slate-850 hover:border-slate-700 text-slate-400 hover:text-slate-200">Details</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Mockup -->
+      <div class="flex items-center justify-between border-t border-slate-900/80 pt-4 mt-4 text-[10px] text-slate-500">
+        <span>Showing 1 to 5 of 418 records</span>
+        <div class="flex items-center gap-1">
+          <button class="p-1 rounded bg-slate-950 border border-slate-850 hover:bg-slate-900 text-slate-400 disabled:opacity-50"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+          <button class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">1</button>
+          <button class="px-2 py-0.5 rounded hover:bg-slate-900 border border-transparent">2</button>
+          <button class="px-2 py-0.5 rounded hover:bg-slate-900 border border-transparent">3</button>
+          <button class="p-1 rounded bg-slate-950 border border-slate-850 hover:bg-slate-900 text-slate-400"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future Feature Roadmaps / Placeholder Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> SIM Credentials Manager
+        </h4>
+        <p class="text-[11px] text-slate-400 leading-normal">Phase 2 integration will include automated carrier API synchronization, SIM lock PIN/PUK retrieval drawers, and cellular signal quality monitors.</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-2">
+          <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i> Historical Log Audit
+        </h4>
+        <p class="text-[11px] text-slate-400 leading-normal">Allows auditing the lifecycle of a SIM card from first activation, including traffic logs, SMS counters, connection times, and machine relocation history.</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-2">
+          <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i> Carrier Auto-Reconcile
+        </h4>
+        <p class="text-[11px] text-slate-400 leading-normal">Smart alerts that sync billing cycles directly with telecom portals, reconciling package limits, data usage limits, and auto-top-ups.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

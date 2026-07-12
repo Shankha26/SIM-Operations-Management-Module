@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDesk Operations - SIM Allocation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#030712',
+              900: '#0f172a',
+              850: '#1e293b',
+              800: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans opacity-0 transition-opacity duration-300">
+
+  <div id="page-content">
+    
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 border-b border-slate-900 pb-5">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-white">Smart SIM Allocation Center</h2>
+        <p class="text-xs text-slate-400 mt-1">Manage tenant client associations, provision SIM pools dynamically, and control allocation mapping logs.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-2 transition-all">
+          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Manual Allocation
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      
+      <!-- Allocation provisioning form simulator -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg lg:col-span-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-400"></i> Provision SIM Pool
+            </h3>
+          </div>
+          <form class="space-y-4 text-xs font-semibold text-slate-400">
+            <div>
+              <label class="block mb-1">Target Client Account</label>
+              <select class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none">
+                <option>ApexRetail LLC</option>
+                <option>Vortex IoT Corp</option>
+                <option>Global Logistics</option>
+                <option>AeroFleet Solutions</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1">Carrier Network Preference</label>
+              <select class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none">
+                <option>Any Available (Load-Balanced)</option>
+                <option>T-Mobile (High Signal Only)</option>
+                <option>AT&T</option>
+                <option>Verizon</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1">Provision Quantity</label>
+              <input type="number" value="10" min="1" max="50" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none">
+            </div>
+            <div>
+              <label class="block mb-1">Allocation Priority</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="border border-slate-800 rounded p-2 text-center cursor-pointer hover:border-indigo-500 hover:text-white transition-colors">
+                  <span class="block text-[9px] font-bold">LOW</span>
+                  <input type="radio" name="prio" class="hidden">
+                </label>
+                <label class="border border-indigo-500 bg-indigo-500/10 text-white rounded p-2 text-center cursor-pointer">
+                  <span class="block text-[9px] font-bold">NORMAL</span>
+                  <input type="radio" name="prio" checked class="hidden">
+                </label>
+                <label class="border border-slate-800 rounded p-2 text-center cursor-pointer hover:border-indigo-500 hover:text-white transition-colors">
+                  <span class="block text-[9px] font-bold">CRITICAL</span>
+                  <input type="radio" name="prio" class="hidden">
+                </label>
+              </div>
+            </div>
+            <button type="button" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-lg shadow-indigo-600/10 active:scale-98">
+              Allocate Pool Now
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Active allocations list summary -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg lg:col-span-2 overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="list" class="w-4.5 h-4.5 text-indigo-400"></i> Active Allocations Ledger
+            </h3>
+            <span class="text-[10px] text-slate-500 font-bold">Auto-Syncing</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-850">
+                  <th class="py-2.5 font-bold">Client Account</th>
+                  <th class="py-2.5 font-bold text-center">SIM Count</th>
+                  <th class="py-2.5 font-bold">Operator Spread</th>
+                  <th class="py-2.5 font-bold">Allocation Mode</th>
+                  <th class="py-2.5 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-900/50 font-medium">
+                <tr class="hover:bg-slate-900/20">
+                  <td class="py-3 text-white font-bold">ApexRetail LLC</td>
+                  <td class="py-3 text-center text-slate-300">45 SIMs</td>
+                  <td class="py-3 text-slate-400">T-Mobile (30), AT&T (15)</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold">SMART</span></td>
+                  <td class="py-3 text-right">
+                    <button class="px-2 py-1 rounded bg-slate-950 border border-slate-850 hover:bg-slate-800 text-[10px]">Deallocate</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-900/20">
+                  <td class="py-3 text-white font-bold">Vortex IoT Corp</td>
+                  <td class="py-3 text-center text-slate-300">12 SIMs</td>
+                  <td class="py-3 text-slate-400">Verizon (10), Orange (2)</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] bg-purple-500/10 text-purple-400 border border-purple-500/20 font-bold">MANUAL</span></td>
+                  <td class="py-3 text-right">
+                    <button class="px-2 py-1 rounded bg-slate-950 border border-slate-850 hover:bg-slate-800 text-[10px]">Deallocate</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-900/20">
+                  <td class="py-3 text-white font-bold">Global Logistics</td>
+                  <td class="py-3 text-center text-slate-300">85 SIMs</td>
+                  <td class="py-3 text-slate-400">Verizon (50), AT&T (35)</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full text-[9px] bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold">SMART</span></td>
+                  <td class="py-3 text-right">
+                    <button class="px-2 py-1 rounded bg-slate-950 border border-slate-850 hover:bg-slate-800 text-[10px]">Deallocate</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Future logic documentation / info panel -->
+    <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+      <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-3">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Smart Provisioning Engine Policy
+      </h4>
+      <p class="text-[11px] text-slate-400 leading-normal">Smart Allocation logic utilizes cellular signal triangulation telemetry to distribute traffic profiles across multiple networks, preventing local carrier load peaks and mitigating cell-tower registration locks on identical machines.</p>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

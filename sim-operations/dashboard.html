@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDesk Operations - SIM Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#030712',
+              900: '#0f172a',
+              850: '#1e293b',
+              800: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans opacity-0 transition-opacity duration-300">
+
+  <!-- Main content template to be injected by layout.js -->
+  <div id="page-content">
+    
+    <!-- Top Greeting Section with Date and Simulation Toggles -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 border-b border-slate-900 pb-5">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span>NOC SIM Operations Center</span>
+          <span class="px-2 py-0.5 text-[9px] font-bold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-widest animate-pulse">Operational Dashboard</span>
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 font-medium">Monitor real-time SIM health, spam triggers, allocation validation, and rack modules.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+        <div class="flex items-center gap-2 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-400 font-semibold shadow-lg">
+          <span class="text-slate-500">Auto Simulator</span>
+          <label class="relative inline-flex items-center cursor-pointer scale-90">
+            <input type="checkbox" id="sim-traffic-checkbox" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-500 after:border-slate-350 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+          </label>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-400 font-semibold shadow-lg">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span id="current-timestamp">July 12, 2026 - 16:27 UTC</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 1: KPI Stats Grid Cards (12 Operational KPIs) -->
+    <div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12 gap-2.5 mb-6">
+      <!-- Injected Dynamically by dashboard.js -->
+    </div>
+
+    <!-- Row 2: Charts Grid (4 Charts Layout) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <!-- Chart 1: Slot Status Distribution -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> Slot Statuses
+          </h3>
+          <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Live</span>
+        </div>
+        <div class="relative w-full aspect-square max-w-[140px] mx-auto flex items-center justify-center">
+          <canvas id="chart-slot-distribution"></canvas>
+        </div>
+        <div id="chart-slot-legend" class="grid grid-cols-2 gap-1.5 text-[9px] text-slate-400 font-semibold mt-4">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+      
+      <!-- Chart 2: Machine Utilization (Horizontal Bar) -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i> Machine Loads
+          </h3>
+          <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Capacity %</span>
+        </div>
+        <div class="flex-grow w-full relative min-h-[140px] flex items-center">
+          <canvas id="chart-machine-loads" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 3: Healthy SIM Inventory Trend (Area) -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> Inventory Trend
+          </h3>
+          <span class="text-[9px] font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 uppercase tracking-wider">30 Days</span>
+        </div>
+        <div class="flex-grow w-full relative min-h-[140px] flex items-center">
+          <canvas id="chart-inventory-trend" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 4: Replacement Trend (Line) -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="swap" class="w-4 h-4 text-amber-400"></i> Replacement Trend
+          </h3>
+          <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Replacements</span>
+        </div>
+        <div class="flex-grow w-full relative min-h-[140px] flex items-center">
+          <canvas id="chart-replacement-trend" class="w-full h-full"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Main Tables & Real-time Feeds -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      
+      <!-- Col 1 & 2: Primary Ledger Boards -->
+      <div class="xl:col-span-2 space-y-6">
+        
+        <!-- Table: Recent SIMs Needing Attention + Collapsible Advanced Filters -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg overflow-hidden flex flex-col justify-between min-h-[460px]">
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800/80 pb-3.5 mb-4 gap-3">
+              <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4.5 h-4.5 text-rose-500"></i> SIM Operations Attention Board
+              </h3>
+              <div class="flex items-center gap-2">
+                <button id="toggle-filters-btn" class="px-2.5 py-1 bg-slate-900 border border-slate-800 hover:bg-slate-800 rounded text-[10px] font-bold text-slate-300 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="filter" class="w-3 h-3"></i> Advanced Filters
+                </button>
+                <button id="export-table-btn" class="px-2.5 py-1 bg-slate-900 border border-slate-800 hover:bg-slate-800 rounded text-[10px] font-bold text-emerald-400 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="download" class="w-3 h-3"></i> Export
+                </button>
+              </div>
+            </div>
+
+            <!-- Advanced Filters Collapsible Console Panel -->
+            <div id="filters-collapsible-panel" class="hidden p-4 bg-slate-950 border border-slate-900 rounded-xl mb-4 text-xs space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[9px]">Filter by Machine</label>
+                  <select id="filter-machine" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-slate-300 focus:outline-none focus:border-indigo-500">
+                    <option value="all">All Racks</option>
+                    <option value="M-01">Rack M-01</option>
+                    <option value="M-02">Rack M-02</option>
+                    <option value="M-03">Rack M-03</option>
+                    <option value="M-04">Rack M-04</option>
+                    <option value="M-05">Rack M-05</option>
+                    <option value="M-06">Rack M-06</option>
+                    <option value="M-07">Rack M-07</option>
+                    <option value="M-08">Rack M-08</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[9px]">Filter by Operator</label>
+                  <select id="filter-operator" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-slate-300 focus:outline-none focus:border-indigo-500">
+                    <option value="all">All Operators</option>
+                    <option value="T-Mobile">T-Mobile</option>
+                    <option value="AT&T">AT&T</option>
+                    <option value="Verizon">Verizon</option>
+                    <option value="Vodafone">Vodafone</option>
+                    <option value="Orange">Orange</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[9px]">Filter by Health/Status</label>
+                  <select id="filter-status" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-slate-300 focus:outline-none focus:border-indigo-500">
+                    <option value="all">All Statuses</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Low Balance">Low Balance</option>
+                    <option value="Spam Risk">Spam Risk</option>
+                    <option value="Spam">Spam</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Replacement Required">Replacement Required</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[9px]">Search Keyword (Phone, SIM ID, Client)</label>
+                  <input type="text" id="filter-search" placeholder="Type search term..." class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-slate-350 focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex items-end justify-end gap-2">
+                  <button id="reset-filters-btn" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 font-bold rounded">Reset</button>
+                  <button id="apply-filters-btn" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded shadow shadow-indigo-600/20">Apply Filters</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Attention Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-850">
+                    <th class="py-2.5 font-bold cursor-pointer hover:text-indigo-400" id="sort-simId">SIM ID <i data-lucide="chevrons-up-down" class="inline w-3 h-3 text-slate-600 ml-0.5"></i></th>
+                    <th class="py-2.5 font-bold">Machine/Slot</th>
+                    <th class="py-2.5 font-bold">Client / Operator</th>
+                    <th class="py-2.5 font-bold text-center cursor-pointer hover:text-indigo-400" id="sort-spamScore">Spam Score <i data-lucide="chevrons-up-down" class="inline w-3 h-3 text-slate-600 ml-0.5"></i></th>
+                    <th class="py-2.5 font-bold cursor-pointer hover:text-indigo-400" id="sort-balance">Balance <i data-lucide="chevrons-up-down" class="inline w-3 h-3 text-slate-600 ml-0.5"></i></th>
+                    <th class="py-2.5 font-bold">Status</th>
+                    <th class="py-2.5 font-bold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-attention-table-body" class="divide-y divide-slate-900/60 font-medium">
+                  <!-- Injected Dynamically by dashboard.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Dynamic Pagination -->
+          <div class="flex items-center justify-between border-t border-slate-900/80 pt-4 mt-4 text-[11px] text-slate-500">
+            <span id="sim-pagination-info">Showing 1 to 5 of 16 records</span>
+            <div class="flex items-center gap-1.5">
+              <button id="sim-prev-page" class="p-1 rounded bg-slate-900 border border-slate-800 hover:bg-slate-850 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="sim-next-page" class="p-1 rounded bg-slate-900 border border-slate-800 hover:bg-slate-850 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Machine Health Summary (Card Grid replacement for Table) -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4.5 h-4.5 text-indigo-400"></i> Machine Health Summary
+            </h3>
+            <button id="add-machine-btn" class="px-2 py-1 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 text-[10px] font-bold tracking-wide flex items-center gap-1.5 transition-all">
+              <i data-lucide="plus" class="w-3 h-3"></i> Register Machine
+            </button>
+          </div>
+          <div id="machine-health-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Injected Dynamically by dashboard.js -->
+          </div>
+        </div>
+
+        <!-- Replacement Recommendation Engine widget -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="swap" class="w-4.5 h-4.5 text-amber-500"></i> Replacement Recommendations Engine
+            </h3>
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Dynamic Suggestion</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-850">
+                  <th class="py-2.5 font-bold">Machine/Slot</th>
+                  <th class="py-2.5 font-bold">Current SIM</th>
+                  <th class="py-2.5 font-bold text-center">Spam Score</th>
+                  <th class="py-2.5 font-bold">Suggested Replacement</th>
+                  <th class="py-2.5 font-bold">Priority</th>
+                  <th class="py-2.5 font-bold">Reason</th>
+                  <th class="py-2.5 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="replacement-recommendations-list" class="divide-y divide-slate-900/60 font-medium">
+                <!-- Injected Dynamically by dashboard.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Col 3: Side Alert Feeds, Valids, Timeline, Quick Actions -->
+      <div class="space-y-6">
+        
+        <!-- Quick Action Panel Card -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+              <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="play" class="w-4.5 h-4.5 text-emerald-400"></i> Quick Action Console
+              </h3>
+              <span class="text-[10px] font-bold text-slate-500">Fast Operations</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="allocate">
+                <i data-lucide="git-merge" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Allocate SIM</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="replace">
+                <i data-lucide="swap" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Replace SIM</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="recharge">
+                <i data-lucide="credit-card" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Recharge SIM</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="activate">
+                <i data-lucide="power" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Activate SIM</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="deactivate">
+                <i data-lucide="power-off" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Deactivate SIM</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="import-sims">
+                <i data-lucide="cloud-upload" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Import Inventory</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="export-inventory">
+                <i data-lucide="download" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Export Inventory</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="create-group">
+                <i data-lucide="users" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Create Group</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="view-alerts">
+                <i data-lucide="bell" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>View Alerts Feed</span>
+              </button>
+              <button class="quick-panel-btn flex flex-col items-center justify-center p-3 bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-slate-300 hover:text-white transition-all text-center gap-1.5 font-semibold group" data-action="health-scan">
+                <i data-lucide="shield-check" class="w-4.5 h-4.5 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                <span>Health Scan</span>
+              </button>
+            </div>
+          </div>
+          <button class="quick-panel-btn w-full mt-3 py-2 bg-slate-900 border border-slate-850 hover:bg-indigo-650 hover:border-indigo-650 hover:text-white text-xs font-bold text-slate-300 rounded-xl transition-all flex items-center justify-center gap-2 active:scale-98" data-action="export">
+            <i data-lucide="file-bar-chart" class="w-4 h-4"></i> Generate Full Report
+          </button>
+        </div>
+
+        <!-- Availability Monitoring Widget (Progress indicators) -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-400"></i> Availability Monitoring
+            </h3>
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Metrics</span>
+          </div>
+          <div id="availability-monitoring-panel" class="space-y-4 text-xs font-semibold text-slate-400">
+            <!-- Injected Dynamically by dashboard.js -->
+          </div>
+        </div>
+
+        <!-- Allocation Validation Panel -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="check-square" class="w-4.5 h-4.5 text-rose-450"></i> Allocation Validation
+            </h3>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 uppercase tracking-wide">Consistency Checks</span>
+          </div>
+          <div id="allocation-validation-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <!-- Injected Dynamically by dashboard.js -->
+          </div>
+        </div>
+
+        <!-- Realtime Notification Alert Feed Card -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between bg-slate-900/40">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+              <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4.5 h-4.5 text-rose-500 animate-bounce"></i> Realtime Alerts Feed
+              </h3>
+              <button id="clear-alerts-btn" class="text-[10px] text-slate-500 hover:text-slate-300 font-bold">Clear All</button>
+            </div>
+            <div id="dashboard-alerts-feed" class="space-y-2.5 overflow-y-auto max-h-[260px] pr-1">
+              <!-- Injected Dynamically by dashboard.js -->
+            </div>
+          </div>
+          <div class="border-t border-slate-800/80 pt-3 mt-4 flex items-center justify-between text-[10px] text-slate-500">
+            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> System Active</span>
+            <span id="alerts-last-sync">Sync: Just now</span>
+          </div>
+        </div>
+
+        <!-- Timeline Activity Feed -->
+        <div class="glass-panel rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="history" class="w-4.5 h-4.5 text-indigo-400"></i> Operation Activity Timeline
+            </h3>
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Timeline</span>
+          </div>
+          <div id="activity-timeline-feed" class="space-y-4 max-h-64 overflow-y-auto pr-1">
+            <!-- Injected Dynamically by dashboard.js -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Bootloader script references -->
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

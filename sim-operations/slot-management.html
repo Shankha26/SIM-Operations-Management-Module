@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDesk Operations - Slot Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#030712',
+              900: '#0f172a',
+              850: '#1e293b',
+              800: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans opacity-0 transition-opacity duration-300">
+
+  <div id="page-content">
+    
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 border-b border-slate-900 pb-5">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-white">Visual Slot Monitoring System</h2>
+        <p class="text-xs text-slate-400 mt-1">Real-time mapping of physical server racks, slot states, carrier balances, and connection parameters.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="slots-machine-filter" class="px-3.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="all">View: All Racks</option>
+          <option value="M-01">Rack M-01 (16 slots)</option>
+          <option value="M-02">Rack M-02 (16 slots)</option>
+          <option value="M-03">Rack M-03 (12 slots)</option>
+          <option value="M-04">Rack M-04 (16 slots)</option>
+          <option value="M-05">Rack M-05 (16 slots)</option>
+          <option value="M-06">Rack M-06 (16 slots)</option>
+          <option value="M-07">Rack M-07 (12 slots)</option>
+          <option value="M-08">Rack M-08 (12 slots)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- State Legends Row -->
+    <div class="glass-panel rounded-xl p-3.5 px-5 mb-6 flex flex-wrap items-center gap-5 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 shadow shadow-emerald-500/20"></span><span>Healthy (Green)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-blue-500 shadow shadow-blue-500/20"></span><span>Occupied (Blue)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-500 shadow shadow-amber-500/20"></span><span>Spam Risk (Orange)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-rose-500 shadow shadow-rose-500/20"></span><span>Replace Req (Red)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-purple-500 shadow shadow-purple-500/20"></span><span>Suspended (Purple)</span></div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-800/80 border border-slate-700"></span><span>Empty (Gray)</span></div>
+    </div>
+
+    <!-- Dynamic Visual Slots Grid Map Container -->
+    <div id="slots-grid-container" class="space-y-6 mb-6">
+      <!-- Injected Dynamically by slot-management.js -->
+    </div>
+
+    <!-- Slot Config Details Panel -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-3">
+          <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i> Slot Assignments Policy
+        </h4>
+        <p class="text-[11px] text-slate-400 leading-normal mb-3">By default, cards are hot-swappable. If a slot detects physical connection failures or repeated authentication rejections (SIM card registration timeout), the rack auto-flags the slot into <strong class="text-purple-400">Maintenance Mode</strong> to prevent cellular network blacklisting.</p>
+        <button class="px-3 py-1.5 rounded bg-slate-950 border border-slate-800 hover:bg-slate-800 text-[10px] font-bold transition-all text-slate-300">Read Pin Mapping Protocol</button>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 shadow-lg border border-slate-900">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wide flex items-center gap-2 mb-3">
+          <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i> Smart Recovery Actions
+        </h4>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="p-2.5 bg-slate-950 border border-slate-850 hover:bg-indigo-650 hover:text-white rounded-lg text-left transition-colors flex items-center gap-2 text-[10px] text-slate-300 hover:text-white font-semibold" onclick="toast.show('Cleared all blocked slot parameters.', 'success')">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-400 group-hover:text-white"></i> Clear Blocked Slots
+          </button>
+          <button class="p-2.5 bg-slate-950 border border-slate-850 hover:bg-indigo-600 rounded-lg text-left transition-colors flex items-center gap-2 text-[10px] text-slate-300 hover:text-white font-semibold" onclick="toast.show('Updated automation cooldown rotation configurations.', 'success')">
+            <i data-lucide="shield-check" class="w-4 h-4 text-indigo-400 group-hover:text-white"></i> Auto Rotate Rules
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Slide-over Detailed Drawer -->
+    <div id="slot-detail-drawer" class="fixed inset-y-0 right-0 w-80 bg-slate-900/95 backdrop-blur-md border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out z-50 flex flex-col justify-between p-5 text-xs">
+      <div>
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+          <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i> Slot Detail Inspector
+          </h3>
+          <button id="close-drawer-btn" class="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="drawer-content" class="space-y-3.5 text-slate-300 font-medium">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+      <div class="border-t border-slate-850 pt-4 flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="drawer-btn-recharge" class="py-2 rounded bg-slate-950 border border-slate-850 text-slate-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-650 transition-all font-bold">Recharge</button>
+          <button id="drawer-btn-replace" class="py-2 rounded bg-slate-950 border border-slate-850 text-slate-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-650 transition-all font-bold">Replace SIM</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="drawer-btn-deactivate" class="py-2 rounded bg-slate-950 border border-slate-850 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all font-bold">Deactivate</button>
+          <button id="drawer-btn-history" class="py-2 rounded bg-slate-950 border border-slate-850 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all font-bold">History</button>
+        </div>
+        <button id="drawer-btn-assign" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-bold transition-all shadow shadow-indigo-600/10">Assign New SIM</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/slot-management.js"></script>
+</body>
+</html>
